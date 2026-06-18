@@ -1,0 +1,19 @@
+# Папки с результатами сборки и зависимостями
+node_modules/
+dist/
+build/
+vendor/
+
+# Среды разработки (IDE)
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Файлы окружения и секреты
+.env
+.env.local
+
+# Логи
+*.log
+*.sqlite
