@@ -3,106 +3,15 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>GeoProbe — Зонд деформаций дорожной одежды</title>
-		<style>
-			@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
-			*{margin:0;padding:0;box-sizing:border-box}
-			html{scroll-behavior:smooth}
-			body{font-family:'Inter',-apple-system,sans-serif;background:#000;color:#f5f5f7;overflow-x:hidden}
-
-			nav{position:fixed;top:0;left:0;width:100%;z-index:1000;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;backdrop-filter:saturate(180%) blur(20px);background:rgba(0,0,0,0.7);border-bottom:1px solid rgba(255,255,255,0.05);transition:transform 0.4s}
-			nav.hide{transform:translateY(-100%)}
-			.logo{font-size:18px;font-weight:700;letter-spacing:-0.5px}
-			.logo span{color:#2997ff}
-			.nav-links{display:flex;gap:28px;list-style:none}
-			.nav-links a{color:#86868b;text-decoration:none;font-size:12px;font-weight:400;transition:color 0.3s}
-			.nav-links a:hover{color:#f5f5f7}
-
-			.hero{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}
-			.hero-bg-wrap{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0}
-			.hero-bg-wrap canvas{display:block;width:100%;height:100%}
-			.hero-content{position:relative;z-index:2}
-			.hero-tag{font-size:13px;font-weight:600;color:#2997ff;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;opacity:0;animation:fu 0.7s ease 0.2s forwards}
-			.hero-h1{font-size:clamp(52px,9vw,88px);font-weight:800;letter-spacing:-3px;line-height:1;background:linear-gradient(135deg,#fff 0%,#2997ff 60%,#5ac8fa 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;opacity:0;animation:fu 0.7s ease 0.4s forwards}
-			.hero-sub{font-size:clamp(18px,2.5vw,26px);font-weight:300;color:#a1a1a6;margin-top:10px;opacity:0;animation:fu 0.7s ease 0.6s forwards}
-			.hero-p{font-size:15px;color:#86868b;max-width:520px;line-height:1.55;margin:18px auto 0;opacity:0;animation:fu 0.7s ease 0.8s forwards}
-			.scroll-cue{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;animation:fu 0.7s ease 1.2s forwards}
-			.scroll-cue span{font-size:10px;color:#86868b;letter-spacing:1.5px;text-transform:uppercase}
-			.scroll-cue .arr{width:18px;height:30px;border:1.5px solid rgba(255,255,255,0.15);border-radius:9px;position:relative}
-			.scroll-cue .arr::after{content:'';position:absolute;top:5px;left:50%;transform:translateX(-50%);width:3px;height:7px;background:#2997ff;border-radius:2px;animation:sd 1.8s ease infinite}
-			@keyframes fu{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
-			@keyframes sd{0%,100%{top:5px;opacity:1}50%{top:16px;opacity:0.2}}
-
-			.presentation{position:relative}
-			.sticky-stage{position:sticky;top:0;height:100vh;width:100%;z-index:1;overflow:hidden}
-			.sticky-stage canvas{display:block;width:100%;height:100%}
-
-			.desc-panel{position:fixed;right:60px;top:50%;transform:translateY(-50%);width:340px;z-index:10;pointer-events:none}
-			.desc-card{background:rgba(20,20,22,0.88);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.06);border-radius:20px;padding:36px 30px;opacity:0;transform:translateX(30px);transition:all 0.6s cubic-bezier(0.25,0.46,0.45,0.94)}
-			.desc-card.show{opacity:1;transform:translateX(0)}
-			.desc-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:18px}
-			.desc-card h3{font-size:24px;font-weight:700;margin-bottom:10px;color:#f5f5f7;letter-spacing:-0.5px}
-			.desc-card p{font-size:14px;color:#a1a1a6;line-height:1.65}
-			.desc-card .desc-detail{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.06);font-size:12px;color:#86868b;line-height:1.65}
-			.desc-card .desc-tag{display:inline-block;padding:4px 12px;border-radius:8px;font-size:11px;font-weight:600;margin-top:14px;letter-spacing:0.3px}
-			.desc-card .desc-image{width:100%;border-radius:12px;margin-top:18px;border:1px solid rgba(255,255,255,0.06)}
-
-			.scroll-sections{position:relative;z-index:0}
-			.scroll-section{height:100vh}
-
-			.progress-dots{position:fixed;left:24px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:100}
-			.p-dot{width:8px;height:8px;border-radius:50%;background:#2c2c2e;transition:all 0.4s;cursor:pointer}
-			.p-dot.active{background:#2997ff;box-shadow:0 0 10px rgba(41,151,255,0.5);transform:scale(1.4)}
-
-			.bottom-section{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:100px 40px}
-			.bottom-section h2{font-size:clamp(36px,5vw,56px);font-weight:800;letter-spacing:-1.5px;margin-bottom:16px}
-			.bottom-section h2 .g{background:linear-gradient(135deg,#2997ff,#5ac8fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-			.bottom-section p{font-size:17px;color:#86868b;max-width:540px;margin:0 auto 32px;line-height:1.55}
-			.cta-btn{display:inline-block;padding:14px 36px;background:#2997ff;color:#fff;border:none;border-radius:980px;font-size:15px;font-weight:500;cursor:pointer;text-decoration:none;font-family:inherit;transition:all 0.3s;margin:0 8px}
-			.cta-btn:hover{background:#0077ed;transform:scale(1.04)}
-			.cta-btn-out{display:inline-block;padding:14px 36px;background:transparent;color:#2997ff;border:1px solid rgba(41,151,255,0.3);border-radius:980px;font-size:15px;font-weight:500;cursor:pointer;text-decoration:none;font-family:inherit;transition:all 0.3s;margin:0 8px}
-			.cta-btn-out:hover{border-color:#2997ff;background:rgba(41,151,255,0.06)}
-
-			.specs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:rgba(255,255,255,0.04);border-radius:16px;overflow:hidden;margin:50px auto 0;max-width:860px}
-			.spec-cell{background:#0a0a0c;padding:28px 24px;text-align:left}
-			.spec-cell .sv{font-size:24px;font-weight:700;color:#f5f5f7;margin-bottom:4px}
-			.spec-cell .sl{font-size:12px;color:#86868b}
-
-			.galerie{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 40px;gap:60px}
-			.galerie h2{font-size:clamp(36px,5vw,56px);font-weight:800;letter-spacing:-1.5px;text-align:center}
-			.galerie h2 .g{background:linear-gradient(135deg,#30d158,#5ac8fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-			.galerie-row{display:flex;gap:24px;align-items:center;max-width:1100px;width:100%}
-			.galerie-row img{border-radius:16px;border:1px solid rgba(255,255,255,0.06);object-fit:cover;transition:transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94)}
-			.galerie-row img:hover{transform:scale(1.02)}
-			.galerie-col{display:flex;flex-direction:column;gap:24px;flex:1}
-			.galerie-col img{width:100%;max-height:400px;object-fit:cover}
-			.galerie-wide{flex-direction:column}
-			.galerie-wide img{width:100%;max-height:700px;object-fit:contain}
-			.galerie-caption{font-size:14px;color:#86868b;margin-top:12px;line-height:1.6;max-width:600px;text-align:center}
-
-			footer{padding:32px 48px;border-top:1px solid rgba(255,255,255,0.04);text-align:center}
-			footer p{font-size:11px;color:#86868b}
-
-			@media(max-width:900px){
-				.desc-panel{position:fixed;right:auto;left:50%;top:auto;bottom:20px;transform:translateX(-50%);width:calc(100% - 40px);max-width:400px}
-				.desc-card{padding:20px 22px}
-				.desc-card h3{font-size:18px}
-				.progress-dots{display:none}
-				nav{padding:0 20px}
-				.nav-links{display:none}
-				.galerie-row{flex-direction:column}
-				.galerie-col img{max-height:300px}
-			}
-		</style>
-
+		<!-- <title>GeoProbe — Зонд деформаций дорожной одежды</title> -->
+		<link rel="stylesheet" href="/styles.css" />
 		<script type="importmap">
-		{
-			"imports": {
-				"three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
-				"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+			{
+				"imports": {
+					"three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+					"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+				}
 			}
-		}
 		</script>
 	</head>
 	<body>
@@ -124,13 +33,18 @@
 			<div class="p-dot" data-idx="4" title="Передатчик"></div>
 		</div>
 
-		<section class="hero" id="hero">
-			<div class="hero-bg-wrap" id="heroBgWrap"></div>
+			<video class="hero-video" id="heroVideo" muted playsinline preload="auto">
+				<source src="/videos/heromp.mp4" type="video/mp4" />
+			</video>
+
 			<div class="hero-content">
 				<div class="hero-tag">Инновационный мониторинг</div>
 				<h1 class="hero-h1">GeoProbe</h1>
 				<p class="hero-sub">Зонд деформаций дорожной одежды</p>
-				<p class="hero-p">Высокоточный магниторезистивный зонд для непрерывного мониторинга микродеформаций каждого слоя дорожного полотна в реальном времени.</p>
+				<p class="hero-p">
+					Высокоточный магниторезистивный зонд для непрерывного мониторинга
+					микродеформаций каждого слоя дорожного полотна в реальном времени.
+				</p>
 			</div>
 			<div class="scroll-cue">
 				<div class="arr"></div>
@@ -156,14 +70,35 @@
 				<p id="descText"></p>
 				<div class="desc-detail" id="descDetail"></div>
 				<div class="desc-tag" id="descTag"></div>
-				<img class="desc-image" id="descImage" src="" alt="" style="display:none" />
+				<img
+					class="desc-image"
+					id="descImage"
+					src=""
+					alt=""
+					style="display: none"
+				/>
 			</div>
 		</div>
 
 		<section class="galerie" id="galerie">
-			<div style="font-size:13px;font-weight:600;color:#30d158;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px">Детали</div>
+			<div
+				style="
+					font-size: 13px;
+					font-weight: 600;
+					color: #30d158;
+					letter-spacing: 1.5px;
+					text-transform: uppercase;
+					margin-bottom: 12px;
+				"
+			>
+				Детали
+			</div>
 			<h2>Конструкция <span class="g">в разрезе</span></h2>
-			<p class="galerie-caption">Точный 3D-модель зонда, демонстрирующая внутреннюю компоновку: печатная плата с микроконтроллером, неодимовые магниты в защитных кольцах, аккумулятор и передающий модуль.</p>
+			<p class="galerie-caption">
+				Точный 3D-модель зонда, демонстрирующая внутреннюю компоновку: печатная
+				плата с микроконтроллером, неодимовые магниты в защитных кольцах,
+				аккумулятор и передающий модуль.
+			</p>
 			<div class="galerie-row galerie-wide">
 				<img src="/images/zond-section.png" alt="Зонд в разрезе" />
 			</div>
@@ -178,21 +113,67 @@
 		</section>
 
 		<section class="bottom-section" id="specs">
-			<div style="width:100%;max-width:900px">
-				<div style="font-size:13px;font-weight:600;color:#2997ff;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px">Характеристики</div>
-				<h2>Технические <span class="g">данные</span></h2>
-				<p style="font-size:17px;color:#86868b;max-width:600px;margin:0 auto 40px;line-height:1.55">GeoProbe сочетает высокоточную сенсорную систему с автономным питанием и беспроводной передачей данных.</p>
-				<div class="specs-grid">
-					<div class="spec-cell"><div class="sv">42 мм</div><div class="sl">Диаметр корпуса</div></div>
-					<div class="spec-cell"><div class="sv">± 0.01 мм</div><div class="sl">Точность измерений</div></div>
-					<div class="spec-cell"><div class="sv">до 12</div><div class="sl">Пар магнитных датчиков</div></div>
-					<div class="spec-cell"><div class="sv">5 лет</div><div class="sl">Автономная работа</div></div>
-					<div class="spec-cell"><div class="sv">IP68</div><div class="sl">Защита корпуса</div></div>
-					<div class="spec-cell"><div class="sv">-40…+85°C</div><div class="sl">Рабочий диапазон</div></div>
-					<div class="spec-cell"><div class="sv">LoRa / NB-IoT</div><div class="sl">Канал связи</div></div>
-					<div class="spec-cell"><div class="sv">0.8 кг</div><div class="sl">Масса зонда</div></div>
+			<div style="width: 100%; max-width: 900px">
+				<div
+					style="
+						font-size: 13px;
+						font-weight: 600;
+						color: #2997ff;
+						letter-spacing: 1.5px;
+						text-transform: uppercase;
+						margin-bottom: 12px;
+					"
+				>
+					Характеристики
 				</div>
-				<div style="margin-top:50px">
+				<h2>Технические <span class="g">данные</span></h2>
+				<p
+					style="
+						font-size: 17px;
+						color: #86868b;
+						max-width: 600px;
+						margin: 0 auto 40px;
+						line-height: 1.55;
+					"
+				>
+					GeoProbe сочетает высокоточную сенсорную систему с автономным питанием
+					и беспроводной передачей данных.
+				</p>
+				<div class="specs-grid">
+					<div class="spec-cell">
+						<div class="sv">42 мм</div>
+						<div class="sl">Диаметр корпуса</div>
+					</div>
+					<div class="spec-cell">
+						<div class="sv">± 0.01 мм</div>
+						<div class="sl">Точность измерений</div>
+					</div>
+					<div class="spec-cell">
+						<div class="sv">до 12</div>
+						<div class="sl">Пар магнитных датчиков</div>
+					</div>
+					<div class="spec-cell">
+						<div class="sv">5 лет</div>
+						<div class="sl">Автономная работа</div>
+					</div>
+					<div class="spec-cell">
+						<div class="sv">IP68</div>
+						<div class="sl">Защита корпуса</div>
+					</div>
+					<div class="spec-cell">
+						<div class="sv">-40…+85°C</div>
+						<div class="sl">Рабочий диапазон</div>
+					</div>
+					<div class="spec-cell">
+						<div class="sv">LoRa / NB-IoT</div>
+						<div class="sl">Канал связи</div>
+					</div>
+					<div class="spec-cell">
+						<div class="sv">0.8 кг</div>
+						<div class="sl">Масса зонда</div>
+					</div>
+				</div>
+				<div style="margin-top: 50px">
 					<a href="#" class="cta-btn">Запросить демонстрацию</a>
 					<a href="#" class="cta-btn-out">Скачать PDF</a>
 				</div>
@@ -203,311 +184,6 @@
 			<p>&copy; 2026 GeoProbe Technologies. Все права защищены.</p>
 		</footer>
 
-		<script type="module">
-			import * as THREE from 'three';
-			import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-
-			// ============================
-			// HERO 3D BACKGROUND
-			// ============================
-			(function initHero() {
-				const container = document.getElementById('heroBgWrap');
-				const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-				renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-				renderer.setSize(container.clientWidth, container.clientHeight);
-				renderer.toneMapping = THREE.ACESFilmicToneMapping;
-				renderer.toneMappingExposure = 1.6;
-				container.appendChild(renderer.domElement);
-
-				const scene = new THREE.Scene();
-			scene.background = new THREE.Color(0xffffff);
-			const camera = new THREE.PerspectiveCamera(30, container.clientWidth / container.clientHeight, 0.1, 100);
-			camera.position.set(0, 0, 7);
-
-			const ambient = new THREE.AmbientLight(0xffffff, 2.0);
-			scene.add(ambient);
-			const hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 1.8);
-			scene.add(hemi);
-			const dir1 = new THREE.DirectionalLight(0xffffff, 3.0);
-			dir1.position.set(5, 8, 5);
-			scene.add(dir1);
-			const dir2 = new THREE.DirectionalLight(0x2997ff, 2.0);
-			dir2.position.set(-4, -3, 3);
-			scene.add(dir2);
-			const rim = new THREE.DirectionalLight(0x5ac8fa, 1.5);
-			rim.position.set(0, -5, -3);
-			scene.add(rim);
-			const key = new THREE.DirectionalLight(0xffffff, 3.0);
-			key.position.set(-3, 5, 8);
-			scene.add(key);
-			const fill = new THREE.DirectionalLight(0xffffff, 2.0);
-			fill.position.set(6, -2, -4);
-			scene.add(fill);
-			const top = new THREE.PointLight(0xffffff, 3.0, 40);
-			top.position.set(0, 10, 0);
-			scene.add(top);
-			const front = new THREE.PointLight(0xffffff, 2.5, 30);
-			front.position.set(0, 0, 8);
-			scene.add(front);
-			const spot = new THREE.SpotLight(0xffffff, 4.0, 20, 0.4, 0.5);
-			spot.position.set(0, 5, 6);
-			spot.target.position.set(0, 0, 0);
-			scene.add(spot);
-			scene.add(spot.target);
-
-				let heroModel = null;
-				const loader = new GLTFLoader();
-				loader.load('/models/zond.glb', (gltf) => {
-					heroModel = gltf.scene;
-					heroModel.rotation.z = Math.PI * 0.5;
-
-					const box = new THREE.Box3().setFromObject(heroModel);
-					const size = box.getSize(new THREE.Vector3());
-					const maxDim = Math.max(size.x, size.y, size.z);
-				const targetSize = Math.min(container.clientHeight * 1.4, 8);
-				const scale = targetSize / maxDim;
-					heroModel.scale.setScalar(scale);
-					const center = box.getCenter(new THREE.Vector3());
-					heroModel.position.sub(center.multiplyScalar(scale));
-
-					scene.add(heroModel);
-					console.log('Hero model loaded OK, scale:', scale);
-				}, undefined, (err) => {
-					console.error('Hero model load error:', err);
-				});
-
-				function onResize() {
-					const w = container.clientWidth;
-					const h = container.clientHeight;
-					camera.aspect = w / h;
-					camera.updateProjectionMatrix();
-					renderer.setSize(w, h);
-				}
-				window.addEventListener('resize', onResize);
-
-				(function loop() {
-					requestAnimationFrame(loop);
-					if (heroModel) {
-						heroModel.rotation.y += 0.004;
-						heroModel.position.y = Math.sin(Date.now() * 0.0008) * 0.2;
-					}
-					renderer.render(scene, camera);
-				})();
-			})();
-
-			// ============================
-			// SCROLL PRESENTATION 3D
-			// ============================
-			(function initPresentation() {
-				const stage = document.getElementById('stickyStage');
-				const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-				renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-				renderer.setSize(stage.clientWidth, stage.clientHeight);
-				renderer.toneMapping = THREE.ACESFilmicToneMapping;
-				renderer.toneMappingExposure = 1.6;
-				stage.appendChild(renderer.domElement);
-
-				const scene = new THREE.Scene();
-			scene.background = new THREE.Color(0xffffff);
-			const camera = new THREE.PerspectiveCamera(30, stage.clientWidth / stage.clientHeight, 0.1, 100);
-			camera.position.set(0, 0, 7);
-
-			const ambient = new THREE.AmbientLight(0xffffff, 2.0);
-			scene.add(ambient);
-			const hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 1.8);
-			scene.add(hemi);
-			const dir1 = new THREE.DirectionalLight(0xffffff, 3.0);
-			dir1.position.set(5, 8, 5);
-			scene.add(dir1);
-			const dir2 = new THREE.DirectionalLight(0x2997ff, 2.0);
-			dir2.position.set(-4, -3, 3);
-			scene.add(dir2);
-			const warm = new THREE.PointLight(0xff9f0a, 2.0, 30);
-			warm.position.set(2, -4, 4);
-			scene.add(warm);
-			const key = new THREE.DirectionalLight(0xffffff, 3.0);
-			key.position.set(-3, 5, 8);
-			scene.add(key);
-			const fill = new THREE.DirectionalLight(0xffffff, 2.0);
-			fill.position.set(6, -2, -4);
-			scene.add(fill);
-			const top = new THREE.PointLight(0xffffff, 3.0, 40);
-			top.position.set(0, 10, 0);
-			scene.add(top);
-			const front = new THREE.PointLight(0xffffff, 2.5, 30);
-			front.position.set(0, 0, 8);
-			scene.add(front);
-			const spot = new THREE.SpotLight(0xffffff, 4.0, 20, 0.4, 0.5);
-			spot.position.set(0, 5, 6);
-			spot.target.position.set(0, 0, 0);
-			scene.add(spot);
-			scene.add(spot.target);
-
-				let stageModel = null;
-				const loader = new GLTFLoader();
-				loader.load('/models/zond.glb', (gltf) => {
-					stageModel = gltf.scene;
-					stageModel.rotation.z = Math.PI * 0.5;
-
-					const box = new THREE.Box3().setFromObject(stageModel);
-					const size = box.getSize(new THREE.Vector3());
-					const maxDim = Math.max(size.x, size.y, size.z);
-					const targetSize = Math.min(stage.clientHeight * 1.3, 8);
-					const scale = targetSize / maxDim;
-					stageModel.scale.setScalar(scale);
-					const center = box.getCenter(new THREE.Vector3());
-					stageModel.position.sub(center.multiplyScalar(scale));
-
-					scene.add(stageModel);
-					console.log('Stage model loaded OK, scale:', scale);
-				}, undefined, (err) => {
-					console.error('Stage model load error:', err);
-				});
-
-				function onResize() {
-					const w = stage.clientWidth;
-					const h = stage.clientHeight;
-					camera.aspect = w / h;
-					camera.updateProjectionMatrix();
-					renderer.setSize(w, h);
-				}
-				window.addEventListener('resize', onResize);
-
-				const descData = [
-					{
-						icon:'🔍', iconBg:'linear-gradient(135deg,rgba(41,151,255,0.2),rgba(90,200,250,0.08))',
-						title:'GeoProbe', text:'Зонд деформаций дорожной одежды. Точное измерение микродеформаций каждого слоя в реальном времени.',
-						detail:'Корпус из нержавеющей стали, диаметр 42 мм. Устанавливается в скважину диаметром 45 мм. Магниторезистивный принцип измерения обеспечивает высокую точность без контакта с грунтом.',
-						tag:'ОБЗОР', tagColor:'rgba(41,151,255,0.15)', tagText:'#2997ff',
-						img:'/images/zond-section.png',
-						camY:0, camZ:7, rotY:0, autoRotSpeed:0.004
-					},
-					{
-						icon:'🔩', iconBg:'linear-gradient(135deg,rgba(174,174,192,0.2),rgba(174,174,192,0.05))',
-						title:'Корпус из нержавеющей стали', text:'Прочный корпус из нержавеющей стали выдерживает давление грунта и агрессивную среду. Заостренный наконечник обеспечивает свободное погружение.',
-						detail:'Материал: AISI 316L. Толщина стенки 2 мм. Верхняя крышка с герметичным вводом кабеля. Наконечник из закалённой стали.',
-						tag:'КОРПУС', tagColor:'rgba(174,174,192,0.12)', tagText:'#aeaec2',
-						img:'/images/zond-render.png',
-						camY:1.5, camZ:6, rotY:0.3, autoRotSpeed:0.002
-					},
-					{
-						icon:'🧲', iconBg:'linear-gradient(135deg,rgba(41,151,255,0.2),rgba(41,151,255,0.05))',
-						title:'Магнитные датчики', text:'Неодимовые магниты (N52) в защитных кольцах устанавливаются на границах слоёв дорожной одежды. Смещение магнитов фиксируется сенсорной матрицей.',
-						detail:'До 12 пар датчиков. Диапазон измерений ±5 мм. Магнитный дипольный момент до 1.4 Тл. Магниторезистивные элементы Honeywell AH3503.',
-						tag:'ДАТЧИКИ', tagColor:'rgba(41,151,255,0.12)', tagText:'#2997ff',
-						img:'/images/maket/0010015.png',
-						camY:0.25, camZ:5, rotY:-0.4, autoRotSpeed:0.003
-					},
-					{
-						icon:'⚡', iconBg:'linear-gradient(135deg,rgba(48,209,88,0.2),rgba(48,209,88,0.05))',
-						title:'Электроника', text:'Внутри трубки — печатная плата с микроконтроллером ARM Cortex-M4, аналовыми фронтендами и модулем связи. Все компоненты герметично упакованы.',
-						detail:'Микроконтроллер STM32L476. 12-бит АЦП, 12 каналов датчиков. Потребление <50 мкВт в спящем режиме. Встроенный температурный датчик.',
-						tag:'ВНУТРИ КОРПУСА', tagColor:'rgba(48,209,88,0.12)', tagText:'#30d158',
-						img:'/images/zond-section.png',
-						camY:-0.4, camZ:4.5, rotY:0.5, autoRotSpeed:0.002
-					},
-					{
-						icon:'📡', iconBg:'linear-gradient(135deg,rgba(255,159,10,0.2),rgba(255,159,10,0.05))',
-						title:'Беспроводная передача', text:'На верхней крышке зонда расположен передающий модуль. Считывает показания всех датчиков и отправляет на сервер по LoRa или NB-IoT.',
-						detail:'LoRa 868 МГц / NB-IoT. Дальность до 15 км. Частота обновления: от 1 раза в час до 100 Гц. Литиевый аккумулятор 3.6V, 19Ач.',
-						tag:'СВЯЗЬ', tagColor:'rgba(255,159,10,0.12)', tagText:'#ff9f0a',
-						img:'/images/zond-render.jpg',
-						camY:2, camZ:5.5, rotY:-0.3, autoRotSpeed:0.002
-					}
-				];
-
-				const sections = document.querySelectorAll('.scroll-section');
-				const descCard = document.getElementById('descCard');
-				const descIcon = document.getElementById('descIcon');
-				const descTitle = document.getElementById('descTitle');
-				const descText = document.getElementById('descText');
-				const descDetail = document.getElementById('descDetail');
-				const descTag = document.getElementById('descTag');
-				const descImage = document.getElementById('descImage');
-				const pDots = document.querySelectorAll('.p-dot');
-
-				let currentStep = -1;
-			let targetRotY = 0, targetCamY = 0, targetCamZ = 7;
-			let curRotY = 0, curCamY = 0, curCamZ = 7;
-				let autoSpeed = 0.004;
-
-				function setStep(step) {
-					if (step === currentStep) return;
-					currentStep = step;
-					const d = descData[step] || descData[0];
-
-					descCard.classList.remove('show');
-					setTimeout(() => {
-						descIcon.textContent = d.icon;
-						descIcon.style.background = d.iconBg;
-						descTitle.textContent = d.title;
-						descText.textContent = d.text;
-						descDetail.textContent = d.detail;
-						descTag.textContent = d.tag;
-						descTag.style.background = d.tagColor;
-						descTag.style.color = d.tagText;
-
-						if (d.img) {
-							descImage.src = d.img;
-							descImage.alt = d.title;
-							descImage.style.display = 'block';
-						} else {
-							descImage.style.display = 'none';
-						}
-						descCard.classList.add('show');
-					}, 50);
-
-					pDots.forEach((dot, i) => dot.classList.toggle('active', i === step));
-
-					targetRotY = d.rotY || 0;
-					targetCamY = d.camY || 0;
-					targetCamZ = d.camZ || 7;
-					autoSpeed = d.autoRotSpeed || 0.004;
-				}
-
-				function onScroll() {
-					const scrollSections = document.getElementById('scrollSections');
-					const rect = scrollSections.getBoundingClientRect();
-					const totalH = scrollSections.offsetHeight - innerHeight;
-					const scrolled = -rect.top;
-					const progress = Math.max(0, Math.min(1, scrolled / totalH));
-					const step = Math.min(4, Math.floor(progress * 5));
-					setStep(step);
-
-					const nav = document.getElementById('nav');
-					nav.classList.toggle('hide', scrollY > lastSY && scrollY > 100);
-					lastSY = scrollY;
-				}
-				let lastSY = 0;
-				window.addEventListener('scroll', onScroll, { passive: true });
-
-				pDots.forEach(dot => {
-					dot.addEventListener('click', () => {
-						const idx = parseInt(dot.dataset.idx);
-						const target = sections[idx];
-						if (target) target.scrollIntoView({ behavior: 'smooth' });
-					});
-				});
-
-				(function loop() {
-					requestAnimationFrame(loop);
-					if (stageModel) {
-						curRotY += (targetRotY - curRotY) * 0.04;
-						curCamY += (targetCamY - curCamY) * 0.04;
-						curCamZ += (targetCamZ - curCamZ) * 0.04;
-
-						stageModel.rotation.y = curRotY + Math.sin(Date.now() * 0.0005) * 0.05;
-						stageModel.rotation.x = Math.sin(Date.now() * 0.0003) * 0.02;
-						camera.position.y = curCamY;
-						camera.position.z = curCamZ;
-						camera.lookAt(0, 0, 0);
-					}
-					renderer.render(scene, camera);
-				})();
-
-				setStep(0);
-				descCard.classList.add('show');
-			})();
-		</script>
+		<script type="module" src="/js/main.js"></script>
 	</body>
 </html>

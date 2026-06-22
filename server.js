@@ -21,6 +21,9 @@ app.use(express.static('public', {
 		if (filePath.endsWith('.mtl')) {
 			res.setHeader('Content-Type', 'text/plain');
 		}
+		if (filePath.endsWith('.mov')) {
+			res.setHeader('Content-Type', 'video/quicktime');
+		}
 	}
 }));
 
